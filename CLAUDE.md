@@ -104,7 +104,7 @@ docs/                              [DOCS]  specification.md (Soll) · PROJECT.md
 
 - `main` ist immer lauffähig. Solo-Repo: direkt auf `main`, Commit nennt `#<nr>`; `git pull --rebase` vor jedem Push (Eigentümer committet auch über die GitHub-Oberfläche); nie force-push.
 - Commits `<typ>(<kürzel>): <was>` — `feat · fix · test · docs · chore · refactor · perf · build · ci`; Begründung im Text, Issue-Nummer; Trailer `Co-Authored-By`; No-Reply-Adresse (`git config user.email`). `.githooks/commit-msg` prüft das Format.
-- Releases als Tags `X.Y.Z` ohne `v` (Ausnahme PRO-16 in `standards.yaml`); Ablauf in `docs/BETRIEB.md § 7`; nur Tags werden ausgerollt. Der Home-Assistant-Host des Eigentümers installiert nur Tags (`git archive <tag>` + `deploy.sh`), nie die Arbeitskopie; Entwicklung findet nie auf dem Host statt.
+- Releases als Tags `X.Y.Z` ohne `v` (Ausnahme PRO-16 in `standards.yaml`); Ablauf in `docs/BETRIEB.md § 7`; nur Tags werden ausgerollt. Der Home-Assistant-Host des Eigentümers installiert und aktualisiert wie alle Nutzer über den Marketplace, also nur veröffentlichte Versionen, nie die Arbeitskopie (ADR 18); Entwicklung findet nie auf dem Host statt.
 
 ## Sprache
 

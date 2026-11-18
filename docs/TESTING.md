@@ -96,7 +96,7 @@ Kein neues Verhalten; Gegenprobe, dass beim Umbau nichts verloren ging.
 
 ### N12 · Einrichtung aus dem Marketplace ohne Neustart (#28, Home Assistant ≥ 2026.11)
 
-Nur auf einer **Testinstanz**, nie auf dem Produktiv-Host. Automatisch abgedeckt: `tests/test_config_flow.py::test_setup_without_a_restart_like_the_marketplace`.
+N12-1 bis N12-4 nur auf einer **Testinstanz**: Auf dem Host des Eigentümers ist Werktage schon eingerichtet, und N12-4 braucht eine Installation aus HACS. N12-5 und N12-6 gehen auch beim nächsten Update auf dem Host. Automatisch abgedeckt: `tests/test_config_flow.py::test_setup_without_a_restart_like_the_marketplace`. Teilergebnis vom Host: „Protokoll je Issue“, #28.
 
 | # | Schritt | Erwartet |
 |---|---|---|
@@ -104,8 +104,8 @@ Nur auf einer **Testinstanz**, nie auf dem Produktiv-Host. Automatisch abgedeckt
 | N12-2 | Ohne Neustart: Entitäten, Dienste, *Schulferien aktualisieren* | Sensoren und Kalender vorhanden, Dienste laufen, Schulferien abgerufen |
 | N12-3 | Browser einmal neu laden, Karte *Werktage: Kalender* hinzufügen | Karten erscheinen (das Skript wird beim Laden der Seite angemeldet) |
 | N12-4 | Testinstanz 2026.10 mit Werktage aus HACS, Update auf 2026.11 | Werktage bleibt installiert; Update-Entität behält ihre Entitäts-ID; Karten laden weiter |
-| N12-5 | Download-Zähler von `werktage.zip` am Release vor und nach N12-1 (`gh release view <tag> --json assets`) | Zähler steigt: der Marketplace installiert aus dem Asset (ADR 9) |
-| N12-6 | Nur zur Information: Pfad des Downloads im Protokoll des Marketplace | enthält kein abgeschnittenes `tags/` (HACS-Fehler aus ADR 4); Ergebnis in ADR 4 eintragen |
+| N12-5 | Vor N12-1 oder einem Update: Debug-Protokollierung der Integration *Marketplace* einschalten, danach das Protokoll lesen | Download von `…/releases/download/<tag>/werktage.zip` (ADR 9). Nennt das Protokoll keine URL: als nicht prüfbar vermerken; Ersatzbeleg ist die gespeicherte Kopie von `hacs.json` in `.storage/marketplace.repositories` (`zip_release: true`, `filename: werktage.zip`). Den Download-Zähler nicht nutzen: Alle Nutzer zählen mit |
+| N12-6 | Nur zur Information: Pfad des Downloads aus N12-5 | enthält kein abgeschnittenes `tags/` (HACS-Fehler aus ADR 4); Ergebnis in ADR 4 eintragen |
 
 ## Regressionssuite
 
@@ -169,6 +169,8 @@ Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte.
 |---|---|---|
 | R6-1 | HACS: neue Version herunterladen, Neustart | Daten erhalten; bei Store-Migration Logzeile mit alter und neuer Version |
 | R6-2 | HACS: vorherige Version erneut herunterladen | Nur zulässig, wenn die Store-Version nicht gestiegen ist; sonst `.storage/werktage.data` aus dem Backup zurückspielen (BETRIEB.md § Rollback) |
+| R6-3 | Marketplace (≥ 2026.11): Backup anlegen, *Einstellungen → Updates → Werktage* installieren, Neustart | Daten erhalten; `update.werktage` danach `off` mit der neuen Version; bei Store-Migration Logzeile mit alter und neuer Version |
+| R6-4 | Nur Testinstanz: Backup von vor R6-3 wiederherstellen | Vorige Version läuft mit dem Stand von vor dem Update; Datum der Probe in BETRIEB.md § 3 eintragen |
 
 ### R8 · Companion-App
 
@@ -189,3 +191,16 @@ Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte.
 
 ### #6 · Anzeigename Werktage
 - [ ] N1-1 bis N1-3 — Beleg: Screenshot HACS und Integrationsliste
+
+### #15, #16, #26 · 0.3.1 am Host des Eigentümers (per API geprüft, 2026-11-18, Home Assistant 2026.11.2)
+- [x] N10-2 — Kalender *Freie Tage*: „Frei“, „Wochenende“, Feiertagsnamen; deutsch wie die Systemsprache
+- [x] N11-1 — Eintrag geladen, keine Reparaturhinweise, kein ERROR oder WARNING von `custom_components.werktage*`; Dateien gleich dem Tag
+- [x] N11-4 — `werktage.get_days` und Optionen-Dialog *Bewohner* (ohne Speichern) fehlerfrei
+- [ ] N10-1 (am Host kein Export eingerichtet), N10-3, N10-4, N11-2, N11-3 — in der Oberfläche
+
+### #28 · Marketplace (Teilergebnis am Host des Eigentümers, 2026-11-18)
+- [x] Wechsel von `deploy.sh` zum Marketplace (0.3.0 neu installiert), dann Update auf 0.3.1 mit Neustart: Dateien gleich dem Tag, `update.werktage` mit Plattform `marketplace`, Daten erhalten (BETRIEB.md § 2 Punkt 6)
+- [x] Vor der Bestätigung der Warnung scheitert `update.install` (BETRIEB.md § 2 Punkt 3)
+- [x] 0.3.1 erschien sofort nach dem Neuladen des Marketplace-Eintrags
+- [ ] N12-1 bis N12-4 — Testinstanz (der Host hatte nie HACS)
+- [ ] N12-5, N12-6 — auf der Standardstufe schreibt der Marketplace keine Download-URL; Ersatzbeleg: gespeicherte `hacs.json` mit `zip_release: true` und `filename: werktage.zip`

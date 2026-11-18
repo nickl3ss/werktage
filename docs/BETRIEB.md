@@ -8,8 +8,9 @@
 |---|---|---|
 | Marketplace (Home Assistant ≥ 2026.11) | *Einstellungen → Marketplace* → Suche *Werktage* → *Install* (beim ersten Mal Hinweis bestätigen); die Einrichtung öffnet sich **ohne Neustart** | normale Installation ab 2026.11 |
 | HACS (Standardliste, Home Assistant 2026.1–2026.10) | HACS → Suche *Werktage* → Herunterladen → Home Assistant neu starten | normale Installation bis 2026.10 |
-| Von Hand | `custom_components/werktage/` aus dem Release-Archiv in `<config>/custom_components/` kopieren, Neustart | ohne Marketplace und HACS |
-| Entwicklerhost des Autors | `git archive <tag> \| tar -x -C <tmp>` → `<tmp>/deploy.sh /homeassistant` → `ha core check` → `ha core restart` | **nur Tags**, nie die Arbeitskopie (CLAUDE.md § Git) |
+| Von Hand | `custom_components/werktage/` aus dem Release-Archiv in `<config>/custom_components/` kopieren oder aus einem entpackten Tag (`git archive <tag> \| tar -x -C <tmp>`) `<tmp>/deploy.sh <config>` aufrufen, Neustart | ohne Marketplace und HACS, etwa auf einer Testinstanz; **nur Tags**, nie die Arbeitskopie |
+
+Der Home-Assistant-Host des Autors installiert und aktualisiert seit 0.3.1 wie alle Nutzer über den Marketplace (ADR 18); bis 0.3.0 kopierte er Tags mit `deploy.sh`.
 
 Marketplace und HACS nutzen denselben Katalog (`hacs/default`) und dieselbe `hacs.json`. HACS installiert das Release-Asset `werktage.zip` (ADR 9); dass der Marketplace es ebenso tut, prüft N12-5. Nach einer Installation aus dem Marketplace ohne Neustart den Browser einmal neu laden, sonst fehlen die Karten (das Skript wird beim Laden der Seite angemeldet).
 
@@ -20,10 +21,12 @@ Marketplace und HACS nutzen denselben Katalog (`hacs/default`) und dieselbe `hac
 ## 2 · Update
 
 1. CHANGELOG des Releases lesen (Breaking Changes stehen mit Migrationsanleitung oben).
-2. Marketplace (≥ 2026.11): *Einstellungen → Updates* → *Werktage* → installieren → Neustart (der Marketplace prüft den Katalog alle sechs Stunden; Updates brauchen anders als die Erstinstallation einen Neustart). HACS (2026.1–2026.10): HACS → *Werktage* → neue Version → Neustart.
-3. Der Store `.storage/werktage.data` wird beim ersten Start migriert (`DATA_VERSION` in `storage.py`; Logzeile `Migrated store from version N to M`). Eine Migration ist additiv und läuft genau einmal.
-4. Update von Home Assistant auf 2026.11: der Marketplace übernimmt die HACS-Installation beim ersten Start von selbst; die Update-Entität behält ihre Entitäts-ID, Daten und Karten bleiben (Prüfschritt N12-4). HACS lässt sich ab 2026.11 nicht mehr installieren.
-5. Companion-App: zeigt sie nach einem Update auf jeder Karte *Konfigurationsfehler*, einmal *Einstellungen → Companion-App → Fehlerbehebung → Frontend-Cache zurücksetzen* (Seite aus der Zeit vor 0.2.0 lädt noch `/werktags_static/`).
+2. Marketplace (≥ 2026.11): *Einstellungen → Updates* → *Werktage* → installieren → Neustart (Updates brauchen anders als die Erstinstallation einen Neustart). Der Marketplace prüft den Katalog alle sechs Stunden. Nicht dokumentiert, aber mit 0.3.1 beobachtet: Nach dem Neuladen des Eintrags *Marketplace* (*Einstellungen → Geräte & Dienste → Marketplace → ⋮ → Neu laden*) erschien die neue Version sofort. HACS (2026.1–2026.10): HACS → *Werktage* → neue Version → Neustart.
+3. Installieren und Aktualisieren aus dem Marketplace gehen erst, wenn seine Warnung einmal bestätigt ist (*Einstellungen → Marketplace*, beim ersten Öffnen). Vorher scheitern sie auch über die Aktion `update.install` und in Automationen; das Protokoll meldet dann „Open the Marketplace and read the warning first“.
+4. Der Store `.storage/werktage.data` wird beim ersten Start migriert (`DATA_VERSION` in `storage.py`; Logzeile `Migrated store from version N to M`). Eine Migration ist additiv und läuft genau einmal.
+5. Update von Home Assistant auf 2026.11: der Marketplace übernimmt die HACS-Installation beim ersten Start von selbst; die Update-Entität behält ihre Entitäts-ID, Daten und Karten bleiben (Prüfschritt N12-4). HACS lässt sich ab 2026.11 nicht mehr installieren.
+6. Wechsel von einer Installation von Hand oder mit `deploy.sh` zum Marketplace: Werktage im Marketplace installieren, Neustart. Der Marketplace übernimmt das Verzeichnis und legt die Update-Entität `update.werktage` an; Daten und Einstellungen bleiben, sie liegen in `.storage`. Danach nicht mehr von Hand kopieren, sonst verwalten zwei Wege dieselben Dateien. Die Marketplace-Doku beschreibt diesen Fall nicht; beobachtet mit 0.3.0 → 0.3.1 auf Home Assistant 2026.11.2.
+7. Companion-App: zeigt sie nach einem Update auf jeder Karte *Konfigurationsfehler*, einmal *Einstellungen → Companion-App → Fehlerbehebung → Frontend-Cache zurücksetzen* (Seite aus der Zeit vor 0.2.0 lädt noch `/werktags_static/`).
 
 ## 3 · Rollback
 
@@ -34,7 +37,7 @@ Marketplace und HACS nutzen denselben Katalog (`hacs/default`) und dieselbe `hac
 | HACS, Store-Version gestiegen | Ältere Versionen lesen den neuen Store nicht (`store_unreadable`, Eintrag geht auf *Fehler*). Vor dem Rollback `.storage/werktage.data` aus dem Home-Assistant-Backup von vor dem Update zurückspielen (Backup → Wiederherstellen → nur `.storage` oder Datei von Hand ersetzen bei gestopptem Core), dann die ältere Version herunterladen und neu starten. |
 | Von Hand | Vorheriges Release-Archiv entpacken, Verzeichnis ersetzen, Neustart (bei gestiegener Store-Version vorher `.storage/werktage.data` aus dem Backup, wie oben). |
 
-Der Rollback-Pfad ist noch nicht geprobt; beim nächsten Update auf dem Host einmal durchführen und hier das Datum eintragen (`docs/TESTING.md` R6-2).
+Der Rückweg ist noch nicht geprobt. Geprobt wird er auf einer Testinstanz, nicht auf dem Host des Autors: Beim Marketplace heißt Rückweg „Backup wiederherstellen“, und das setzt ganz Home Assistant zurück (`docs/TESTING.md` R6-2 für HACS, R6-4 für den Marketplace). Das Datum der Probe hier eintragen.
 
 ## 4 · Backup
 
@@ -81,6 +84,6 @@ Logs enthalten Personen-IDs und Bereichs-IDs, nie Namen oder freie Tage (REC-05)
 5. `bin/check` grün; `/standards:review publish` (öffentliches Repo, Stufe Gold).
 6. Commit `chore(int): release x.y.z`, Tag `x.y.z` (ohne `v`, Ausnahme PRO-16), `git push origin main x.y.z`.
 7. CI abwarten (hassfest, HACS, `check`, `minimum-ha`).
-8. GitHub-Release aus dem Tag (`gh release create x.y.z --verify-tag --title "Werktage x.y.z" --notes-file …`). Der Workflow `release.yml` hängt danach `werktage.zip` an (Tag muss der Manifest-Version entsprechen); HACS installiert aus diesem Asset (`hacs.json` `zip_release`), der Marketplace liest dieselbe `hacs.json` (N12-5), und GitHub zählt die Downloads (#7). Erst wenn das Asset da ist (etwa eine Minute), lässt sich die Version installieren; der Marketplace zeigt sie spätestens nach sechs Stunden an.
-9. Installation auf dem eigenen Host nur aus dem Tag (§ 1); `docs/TESTING.md § Regressionssuite` durchgehen.
+8. GitHub-Release aus dem Tag (`gh release create x.y.z --verify-tag --title "Werktage x.y.z" --notes-file …`). Der Workflow `release.yml` hängt danach `werktage.zip` an (Tag muss der Manifest-Version entsprechen); HACS installiert aus diesem Asset (`hacs.json` `zip_release`), der Marketplace liest dieselbe `hacs.json` (N12-5), und GitHub zählt die Downloads (#7). Erst wenn das Asset da ist (etwa eine Minute), lässt sich die Version installieren; der Marketplace zeigt sie spätestens nach sechs Stunden an (beobachtet: sofort nach dem Neuladen seines Eintrags, § 2).
+9. Host des Autors: Backup anlegen, über den Marketplace aktualisieren (§ 2), dann `docs/TESTING.md § Regressionssuite` durchgehen.
 10. Installierte Version im privaten Handoff des Hosts notieren.
