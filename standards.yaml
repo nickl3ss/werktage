@@ -28,6 +28,7 @@ ausnahmen:                  # Regel-ID: Begründung (nur so wird eine MUSS-Regel
   PRO-16: "Tags ohne v-Präfix (0.1.0 … 0.3.1): HACS liest beide Formen, der Marketplace (ab 2026.11) nutzt denselben Katalog und dieselbe hacs.json; ein Wechsel wäre nur Rauschen in der Release-Liste"
   REC-04: "Keine Betreiberpflichten: die Integration läuft ausschließlich im Home Assistant des Nutzers, der Autor hostet nichts und verarbeitet keine Daten"
   OPS-05: "Kein Backup durch das Repo: der Store liegt in .storage/ und ist Teil des Home-Assistant-Backups"
+  OPS-14: "Nur der Installationsweg weicht ab: Der Host des Eigentümers installiert veröffentlichte Versionen über den Marketplace wie alle Nutzer statt mit git archive + deploy.sh (ADR 18, #30); nur veröffentlichte Tags und keine Entwicklung auf dem Host gelten weiter"
   UX-13: "Keine gedruckten Ausgaben"
   DAT-18: "Keine Sprachschnittstelle"
 rollen: []

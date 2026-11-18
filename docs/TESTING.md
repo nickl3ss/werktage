@@ -100,7 +100,7 @@ N12-1 bis N12-4 nur auf einer **Testinstanz**: Auf dem Host des Eigentümers ist
 
 | # | Schritt | Erwartet |
 |---|---|---|
-| N12-1 | Testinstanz 2026.11 ohne Werktage: *Einstellungen → Marketplace → Werktage → Install*, Hinweis bestätigen | Einrichtungsdialog öffnet sich ohne Neustart; alle fünf Schritte gehen durch; die Anforderung `holidays` wird installiert |
+| N12-1 | Testinstanz 2026.11 ohne Werktage: *Einstellungen → Marketplace → Werktage → Install*, Warnung bestätigen | Einrichtungsdialog öffnet sich ohne Neustart; alle fünf Schritte gehen durch; die Anforderung `holidays` wird installiert |
 | N12-2 | Ohne Neustart: Entitäten, Dienste, *Schulferien aktualisieren* | Sensoren und Kalender vorhanden, Dienste laufen, Schulferien abgerufen |
 | N12-3 | Browser einmal neu laden, Karte *Werktage: Kalender* hinzufügen | Karten erscheinen (das Skript wird beim Laden der Seite angemeldet) |
 | N12-4 | Testinstanz 2026.10 mit Werktage aus HACS, Update auf 2026.11 | Werktage bleibt installiert; Update-Entität behält ihre Entitäts-ID; Karten laden weiter |
@@ -109,17 +109,17 @@ N12-1 bis N12-4 nur auf einer **Testinstanz**: Auf dem Host des Eigentümers ist
 
 ## Regressionssuite
 
-Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte.
+Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte. Schritte mit *Nur Testinstanz* nie auf einem Produktivsystem: Sie löschen Daten oder brauchen eine andere Installation.
 
 ### R0 · Start und Grundlagen
 
 | # | Schritt | Erwartet |
 |---|---|---|
 | R0-1 | `bin/check` | grün |
-| R0-2 | Neue Installation: Integration hinzufügen, fünf Schritte durchlaufen | Eintrag *Werktage* mit Haus-Gerät; Kalenderkarte zeigt Leerzustand mit nächstem Schritt („Bewohner hinzufügen“) (UX-11) |
+| R0-2 | Nur Testinstanz: Neue Installation, Integration hinzufügen, fünf Schritte durchlaufen | Eintrag *Werktage* mit Haus-Gerät; Kalenderkarte zeigt Leerzustand mit nächstem Schritt („Bewohner hinzufügen“) (UX-11) |
 | R0-3 | Erste Karte auf einem Dashboard einfügen, Seite neu laden | Karte rendert; ohne Neuladen „Konfigurationsfehler“ (Skript-URL ist Teil der Seite) — dokumentiert in README |
 | R0-4 | Integration entladen und neu laden (*Neu laden* im Eintrag) | Entitäten bleiben, kein Fehler im Log |
-| R0-5 | Integration entfernen | Store `.storage/werktage.data` gelöscht, Geräte entfernt |
+| R0-5 | Nur Testinstanz: Integration entfernen | Store `.storage/werktage.data` gelöscht, Geräte entfernt |
 
 ### R1 · Kernaufgabe 1 — einen Tag frei schalten (1 Tipp)
 
@@ -167,10 +167,10 @@ Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte.
 
 | # | Schritt | Erwartet |
 |---|---|---|
-| R6-1 | HACS: neue Version herunterladen, Neustart | Daten erhalten; bei Store-Migration Logzeile mit alter und neuer Version |
-| R6-2 | HACS: vorherige Version erneut herunterladen | Nur zulässig, wenn die Store-Version nicht gestiegen ist; sonst `.storage/werktage.data` aus dem Backup zurückspielen (BETRIEB.md § Rollback) |
+| R6-1 | Nur Testinstanz mit HACS (2026.1–2026.10): neue Version herunterladen, Neustart | Daten erhalten; bei Store-Migration Logzeile mit alter und neuer Version |
+| R6-2 | Nur Testinstanz mit HACS (2026.1–2026.10): vorherige Version erneut herunterladen | Nur zulässig, wenn die Store-Version nicht gestiegen ist; sonst `.storage/werktage.data` aus dem Backup zurückspielen (BETRIEB.md § Rollback) |
 | R6-3 | Marketplace (≥ 2026.11): Backup anlegen, *Einstellungen → Updates → Werktage* installieren, Neustart | Daten erhalten; `update.werktage` danach `off` mit der neuen Version; bei Store-Migration Logzeile mit alter und neuer Version |
-| R6-4 | Nur Testinstanz: Backup von vor R6-3 wiederherstellen | Vorige Version läuft mit dem Stand von vor dem Update; Datum der Probe in BETRIEB.md § 3 eintragen |
+| R6-4 | Nur Testinstanz: Backup von vor R6-3 wiederherstellen | Vorige Version läuft mit dem Stand von vor dem Update; Datum der Probe in BETRIEB.md § 3 eintragen (#31) |
 
 ### R8 · Companion-App
 
@@ -195,8 +195,8 @@ Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte.
 ### #15, #16, #26 · 0.3.1 am Host des Eigentümers (per API geprüft, 2026-11-18, Home Assistant 2026.11.2)
 - [x] N10-2 — Kalender *Freie Tage*: „Frei“, „Wochenende“, Feiertagsnamen; deutsch wie die Systemsprache
 - [x] N11-1 — Eintrag geladen, keine Reparaturhinweise, kein ERROR oder WARNING von `custom_components.werktage*`; Dateien gleich dem Tag
-- [x] N11-4 — `werktage.get_days` und Optionen-Dialog *Bewohner* (ohne Speichern) fehlerfrei
-- [ ] N10-1 (am Host kein Export eingerichtet), N10-3, N10-4, N11-2, N11-3 — in der Oberfläche
+- [x] N11-4 ohne Speichern — `werktage.get_days` antwortet, das Formular *Bewohner* erscheint fehlerfrei
+- [ ] N10-1 (am Host kein Export eingerichtet), N10-3, N10-4, N11-2, N11-3, N11-4 Speichern — in der Oberfläche
 
 ### #28 · Marketplace (Teilergebnis am Host des Eigentümers, 2026-11-18)
 - [x] Wechsel von `deploy.sh` zum Marketplace (0.3.0 neu installiert), dann Update auf 0.3.1 mit Neustart: Dateien gleich dem Tag, `update.werktage` mit Plattform `marketplace`, Daten erhalten (BETRIEB.md § 2 Punkt 6)
