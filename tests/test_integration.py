@@ -205,6 +205,19 @@ async def test_holiday_corrections_from_the_options(hass: HomeAssistant, config_
     assert hass.states.get("sensor.anna_evening").state == "before_day_off"          # Friday is the bridge day
 
 
+async def test_holidays_are_removed_by_a_part_of_the_name_in_either_language(hass: HomeAssistant,
+                                                                              config_entry: MockConfigEntry,
+                                                                              persons, areas, call_service):
+    """#33: an English installation shows English names; entries in the country's language keep applying."""
+    hass.config_entries.async_update_entry(config_entry, options={"remove_holidays": ["fronleichnam", "Ascension"]})
+    assert await async_setup_component(hass, DOMAIN, {})
+    await hass.async_block_till_done()
+    days = {x["date"]: x for x in (await call_service("get_days", start="2026-05-11", weeks=4))["days"]}
+    assert days["2026-05-14"]["public_holiday"] is None                              # Ascension Day: English name
+    assert days["2026-06-04"]["public_holiday"] is None                              # Fronleichnam: German name
+    assert days["2026-05-25"]["public_holiday"] == "Pentecost Monday"                # the others stay
+
+
 async def test_get_overview_lists_every_person_and_area(hass: HomeAssistant, household, call_service, areas):
     overview = await call_service("get_overview")
     persons = {p["name"]: p for p in overview["persons"]}
@@ -346,7 +359,7 @@ async def test_midnight_survives_a_public_holiday_error(hass: HomeAssistant, hou
           patch("custom_components.werktage.sources.public_holidays", side_effect=NotImplementedError("XX"))):
         next_midnight = (dt_util.now() + dt.timedelta(days=1)).replace(hour=0, minute=0, second=15, microsecond=0)
         async_fire_time_changed(hass, next_midnight)    # a new year enters the kept span: holidays are recomputed
-        await hass.async_block_till_done()
+        await hass.async_block_till_done(wait_background_tasks=True)   # time listeners run as background tasks
     assert hass.states.get("sensor.anna_morning").attributes["date"] == "2027-01-01"
     assert hass.states.get("sensor.anna_morning").state == "day_off"          # New Year's Day from the kept holidays
     assert household.state.name == "LOADED"

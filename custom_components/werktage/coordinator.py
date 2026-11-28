@@ -113,6 +113,7 @@ class WerktagsCoordinator:
         self.data = StoredData()
         self.household = Household(calendar=Calendar())
         self._public_holidays: dict[dt.date, str] = {}
+        self._native_holiday_names: dict[dt.date, str] = {}   # in the country's language, for removal by name (#33)
         self._public_holidays_span: tuple[dt.date, dt.date] | None = None
         self._titles: dict[Reason, str] = {}                  # translated day-off titles, loaded with the data (#15)
         self._listeners: list[Callable[[], None]] = []
@@ -177,7 +178,12 @@ class WerktagsCoordinator:
         )
 
     def holiday_corrections(self) -> tuple[dict[dt.date, str], frozenset[dt.date]]:
-        """Options → (added holidays by date, removed dates). Removal by date or by part of the name."""
+        """Options → (added holidays by date, removed dates).
+
+        Removal by date or by part of the name, in the installation's language
+        or the country's (#33): a match too many makes a day a workday, the
+        safe side (P5); one too few would leave it off silently.
+        """
         added: dict[dt.date, str] = {}
         for item in self._conf(CONF_ADD_HOLIDAYS, []) or []:
             day, _, name = str(item).strip().partition(" ")
@@ -191,7 +197,8 @@ class WerktagsCoordinator:
             try:
                 removed.add(dt.date.fromisoformat(text))
             except ValueError:
-                removed.update(day for day, name in self._public_holidays.items() if text.lower() in name.lower())
+                removed.update(day for names in (self._public_holidays, self._native_holiday_names)
+                               for day, name in names.items() if text.lower() in name.lower())
         return added, frozenset(removed)
 
     @property
@@ -309,15 +316,17 @@ class WerktagsCoordinator:
         """Public holidays for the kept year span, computed off the event loop.
 
         The ``holidays`` library reads a locale file on first use; that must not
-        happen in the event loop. Recomputed only when the span changes.
+        happen in the event loop. Recomputed only when the span changes. Names
+        come twice: shown in the installation's language, and in the country's
+        for removal by name (#33).
         """
         span = sources.year_span(self.today())
         if span == self._public_holidays_span:
             return
         country, subdivision, language = self.country, self.subdivision, self.hass.config.language
         try:
-            self._public_holidays = await self.hass.async_add_executor_job(
-                sources.public_holidays, country, sources.subdivision_code(country, subdivision),
+            self._public_holidays, self._native_holiday_names = await self.hass.async_add_executor_job(
+                sources.public_holiday_names, country, sources.subdivision_code(country, subdivision),
                 range(span[0].year, span[1].year + 1), language)
         except NotImplementedError as err:
             raise ConfigEntryError(translation_domain=DOMAIN, translation_key="country_unsupported",

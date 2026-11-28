@@ -40,7 +40,9 @@ def test_public_holidays_can_be_named_in_a_language():
     assert d("2026-10-03") in fallback
 
 
-GERMANY = ("de", "en_US", "th", "uk")   # what the library offers for DE
+GERMANY = ("de", "en_US", "th", "uk")   # what the library offers, per country
+HONG_KONG = ("en_HK", "en_US", "th", "zh_CN", "zh_HK")
+FAROE_ISLANDS = ("da", "en_US", "fo", "is", "no", "sv")
 
 
 @pytest.mark.parametrize(("language", "supported", "default", "expected"), [
@@ -51,11 +53,19 @@ GERMANY = ("de", "en_US", "th", "uk")   # what the library offers for DE
     ("pt-BR", ("en_US", "pt_BR"), "pt_BR", "pt_BR"),
     ("zh-Hant", ("en_US", "th", "zh_CN", "zh_TW"), "zh_CN", "zh_TW"),   # script → region
     ("zh-Hans", ("en_US", "th", "zh_CN", "zh_TW"), "zh_TW", "zh_CN"),
+    ("zh-Hant", HONG_KONG, "zh_HK", "zh_HK"),                            # the country's own traditional Chinese …
+    ("zh-Hans", HONG_KONG, "zh_HK", "zh_CN"),                            # … simplified only where asked for
+    ("zh-Hant", ("en_MO", "en_US", "pt_MO", "th", "zh_CN", "zh_MO"), "zh_MO", "zh_MO"),
+    ("en", HONG_KONG, "zh_HK", "en_HK"),                                 # the region's English before the American
+    ("en", ("en_US", "en_VC"), "en_VC", "en_VC"),                        # the country's English is its default
+    ("nb", FAROE_ISLANDS, "fo", "no"),                                   # Bokmål and Nynorsk are the library's "no"
+    ("nn", FAROE_ISLANDS, "fo", "no"),
     ("fr", GERMANY, "de", "de"),                                         # no French names → the country's language
     (None, GERMANY, "de", "de"),
     ("en", (), None, None),                                              # a country without translations
 ])
 def test_holiday_language_maps_home_assistant_codes(language, supported, default, expected):
+    """Home Assistant's BCP 47 code → the library's code for the country (#33)."""
     assert sources.holiday_language(language, supported, default) == expected
 
 
@@ -71,6 +81,13 @@ def test_holiday_names_do_not_depend_on_the_process_locale(monkeypatch, locale):
     assert sources.public_holidays("DE", "NW", [2026], "de")[unity] == "Tag der Deutschen Einheit"
     assert sources.public_holidays("DE", "NW", [2026], "fr")[unity] == "Tag der Deutschen Einheit"
     assert sources.public_holidays("DE", "NW", [2026])[unity] == "Tag der Deutschen Einheit"
+
+
+def test_public_holiday_names_come_in_the_installation_language_and_the_country_language():
+    """Removal by name matches both tables (#33)."""
+    shown, native = sources.public_holiday_names("DE", "NW", range(2026, 2028), "en")
+    assert shown[d("2026-06-04")] == "Corpus Christi" and native[d("2026-06-04")] == "Fronleichnam"
+    assert shown.keys() == native.keys() and d("2027-05-27") in shown       # every year of the range, the same days
 
 
 def test_subdivision_code_and_support():

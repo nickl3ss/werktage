@@ -21,6 +21,7 @@ YEARS_BACK = 1      # public holidays are computed from January of last year …
 YEARS_AHEAD = 2     # … to December of the year after next
 
 _SCRIPT_REGIONS = {"hans": "cn", "hant": "tw"}   # Home Assistant names Chinese by script, the library by region
+_LANGUAGE_ALIASES = {"nb": "no", "nn": "no"}      # Home Assistant has Bokmål and Nynorsk, the library one Norwegian
 
 
 def year_span(today: dt.date) -> tuple[dt.date, dt.date]:
@@ -41,18 +42,21 @@ def holiday_language(language: str | None, supported: Sequence[str], default: st
 
     Home Assistant speaks BCP 47 (``en``, ``en-GB``, ``pt-BR``, ``zh-Hant``); the
     library has codes of its own per country (``de``, ``en_US``, ``pt_BR``,
-    ``zh_TW``). An exact match wins, then the same language of another region,
-    else the country's default language. Never an unsupported code: for one,
-    the library lets gettext choose by ``LANG`` and ``LC_*`` of the process.
+    ``zh_TW``). An exact match wins, then the country's default language if
+    it is the same language (``zh-Hant`` in Hong Kong is ``zh_HK``, ``en`` in
+    St Vincent ``en_VC``), then the same language of another region, else the
+    country's default language. Never an unsupported code: for one, the
+    library lets gettext choose by ``LANG`` and ``LC_*`` of the process.
     """
     if language:
         primary, _, rest = language.replace("-", "_").lower().partition("_")
+        primary = _LANGUAGE_ALIASES.get(primary, primary)
         wanted = f"{primary}_{_SCRIPT_REGIONS.get(rest, rest)}" if rest else primary
         by_lower = {code.lower(): code for code in supported}
         if wanted in by_lower:
             return by_lower[wanted]
-        for code in supported:
-            if code.lower().partition("_")[0] == primary:
+        for code in (default, *supported):
+            if code and code.lower().partition("_")[0] == primary:
                 return code
     return default
 
@@ -70,6 +74,18 @@ def public_holidays(country: str, subdivision: str | None, years: Iterable[int],
     code = holiday_language(language, country_table.supported_languages, country_table.default_language)
     table = holidays_lib.country_holidays(country, subdiv=subdivision or None, years=list(years), language=code)
     return {day: str(name) for day, name in sorted(table.items())}
+
+
+def public_holiday_names(country: str, subdivision: str | None, years: Iterable[int],
+                         language: str | None = None) -> tuple[dict[dt.date, str], dict[dt.date, str]]:
+    """The public holidays twice: named in ``language`` (shown) and in the country's own language.
+
+    A holiday removed by part of its name matches either (#33): an entry keeps
+    working when the shown names change language, and it may be written in
+    the language the installation shows.
+    """
+    years = list(years)
+    return public_holidays(country, subdivision, years, language), public_holidays(country, subdivision, years)
 
 
 def subdivision_code(country: str, iso_subdivision: str | None) -> str | None:

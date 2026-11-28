@@ -15,14 +15,23 @@ All changes in plain words, so that it is clear what an update does (Keep a Chan
 
 ### Fixed
 - Holiday names follow the Home Assistant language where the `holidays`
-  library has it (`en` → `en_US`, `pt-BR` → `pt_BR`), otherwise the
-  country's own language. Until now a code the library does not know, such
-  as Home Assistant's `en`, left the choice to the locale of the server
-  process (`LANG`), so English installations mostly saw the names in the
-  country's language. **On an English installation, check automations that
-  compare `holiday_name`: they now get the English names** (#33).
+  library has it, otherwise the country's own language. The country's own
+  variant comes first (`zh-Hant` in Hong Kong → `zh_HK`, `en` in St Vincent
+  → `en_VC`), then another region of the same language (`en` in Germany →
+  `en_US`); Norwegian Bokmål and Nynorsk are the library's `no`. Until now
+  a code the library does not know, such as Home Assistant's `en`, left the
+  choice to the locale of the server process (`LANG`), so English
+  installations mostly saw the names in the country's language. **On an
+  English installation, check automations that compare `holiday_name`: they
+  now get the English names** (#33).
+- *Holidays that do not apply* given by part of a name match the names in
+  the installation's language and in the country's: an entry such as
+  “Fronleichnam” keeps working on an English installation, and “Corpus
+  Christi”, the example in the English form, works there whatever the
+  server's locale (#33).
 - Decision: holiday names come in the installation's language or the
-  country's, never in the server's locale (#33).
+  country's, never in the server's locale; removal by name matches both
+  (`docs/PROJECT.md` ADR 19, #33).
 
 ### Removed
 ### Security
