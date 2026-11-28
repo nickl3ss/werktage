@@ -6,6 +6,21 @@ All changes in plain words, so that it is clear what an update does (Keep a Chan
 
 ### Added
 ### Changed
+### Fixed
+### Removed
+### Security
+
+## 0.3.2 — 2026-11-28
+
+A bugfix: holiday names follow the Home Assistant language instead of the
+locale of the server. On an English installation they change from the
+country's language to English wherever the `holidays` library has English
+names; automations that compare `holiday_name` may need the new names. The
+store stays at version 3: with HACS, downloading 0.3.1 again keeps the
+data. With the Marketplace, going back means restoring the backup made
+before the update (`docs/BETRIEB.md § 3`).
+
+### Changed
 - Documentation: switching from a copy made by hand to the Marketplace, and
   the Marketplace warning that has to be accepted once before anything can
   be installed or updated, also through `update.install` and automations
@@ -32,9 +47,6 @@ All changes in plain words, so that it is clear what an update does (Keep a Chan
 - Decision: holiday names come in the installation's language or the
   country's, never in the server's locale; removal by name matches both
   (`docs/PROJECT.md` ADR 19, #33).
-
-### Removed
-### Security
 
 ## 0.3.1 — 2026-11-15
 

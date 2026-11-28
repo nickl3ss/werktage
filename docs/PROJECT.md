@@ -1,6 +1,6 @@
 # PROJECT — Werktage
 
-> Das **Ist**: Architektur, Datenmodell, Zustände, Entscheidungen, Invarianten, Löschkonzept, Bedrohungsmodell. Das **Soll** steht in `specification.md` (englisch, Entscheidungen P1–P37). Vorlage aus `nickl3ss/standards` (ARC-21, PRO-12). Stand: 0.3.1.
+> Das **Ist**: Architektur, Datenmodell, Zustände, Entscheidungen, Invarianten, Löschkonzept, Bedrohungsmodell. Das **Soll** steht in `specification.md` (englisch, Entscheidungen P1–P37). Vorlage aus `nickl3ss/standards` (ARC-21, PRO-12). Stand: 0.3.2.
 
 ---
 

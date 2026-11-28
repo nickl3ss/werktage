@@ -4,7 +4,7 @@
 school holidays by default, exceptions per person and day, and morning/evening
 modes for people, rooms and the whole house.
 
-> **Status: 0.3.1.** Integration and cards are tested against Home Assistant
+> **Status: 0.3.2.** Integration and cards are tested against Home Assistant
 > 2026.1 (minimum) and 2026.10 and run in a household. Installation from the
 > Marketplace (2026.11 and newer) or with HACS (2026.1 to 2026.10). Ideas and bugs:
 > [issues](https://github.com/nickl3ss/werktage/issues).
@@ -388,7 +388,7 @@ kann jeder Schüler eine eigene Schulferienquelle haben, persönliche Kalender
 liefern freie Tage und zusätzliche Werktage, und die freien Tage lassen sich in
 einen geteilten Kalender exportieren (Abschnitte oben, auf Englisch).
 
-> **Stand: 0.3.1.** Integration und Karten sind gegen Home Assistant 2026.1
+> **Stand: 0.3.2.** Integration und Karten sind gegen Home Assistant 2026.1
 > (Mindestversion) und 2026.10 getestet. Installation ab Home Assistant
 > 2026.11 über den Marketplace in den Einstellungen (*Werktage* suchen,
 > installieren; die Einrichtung öffnet sich ohne Neustart), bei 2026.1 bis
