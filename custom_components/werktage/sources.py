@@ -20,6 +20,8 @@ from .rules import DEFAULT_WEEKEND, Calendar, SchoolHolidays
 YEARS_BACK = 1      # public holidays are computed from January of last year …
 YEARS_AHEAD = 2     # … to December of the year after next
 
+_SCRIPT_REGIONS = {"hans": "cn", "hant": "tw"}   # Home Assistant names Chinese by script, the library by region
+
 
 def year_span(today: dt.date) -> tuple[dt.date, dt.date]:
     """The date range the integration keeps data for (specification section 4)."""
@@ -34,19 +36,39 @@ def fetch_span(today: dt.date) -> tuple[dt.date, dt.date]:
     return dt.date(today.year, 1, 1), dt.date(today.year + YEARS_AHEAD, 12, 31)
 
 
+def holiday_language(language: str | None, supported: Sequence[str], default: str | None) -> str | None:
+    """The code the ``holidays`` library should name a country's holidays in (#33).
+
+    Home Assistant speaks BCP 47 (``en``, ``en-GB``, ``pt-BR``, ``zh-Hant``); the
+    library has codes of its own per country (``de``, ``en_US``, ``pt_BR``,
+    ``zh_TW``). An exact match wins, then the same language of another region,
+    else the country's default language. Never an unsupported code: for one,
+    the library lets gettext choose by ``LANG`` and ``LC_*`` of the process.
+    """
+    if language:
+        primary, _, rest = language.replace("-", "_").lower().partition("_")
+        wanted = f"{primary}_{_SCRIPT_REGIONS.get(rest, rest)}" if rest else primary
+        by_lower = {code.lower(): code for code in supported}
+        if wanted in by_lower:
+            return by_lower[wanted]
+        for code in supported:
+            if code.lower().partition("_")[0] == primary:
+                return code
+    return default
+
+
 def public_holidays(country: str, subdivision: str | None, years: Iterable[int],
                     language: str | None = None) -> dict[dt.date, str]:
-    """Public holidays of a country/subdivision by date, named in ``language`` if available.
+    """Public holidays of a country/subdivision by date, named in ``language`` where the library has it.
 
     ``subdivision`` is the bare code the ``holidays`` library uses (``"NW"``),
-    not the ISO form (``"DE-NW"``); ``subdivision_code`` converts.
+    not the ISO form (``"DE-NW"``); ``subdivision_code`` converts. ``language``
+    is Home Assistant's code; ``holiday_language`` picks the library's, so the
+    names never depend on the locale of the process.
     """
-    year_list = list(years)
-    try:
-        table = holidays_lib.country_holidays(country, subdiv=subdivision or None, years=year_list, language=language)
-    except (NotImplementedError, TypeError):
-        # unsupported language for this country → default names
-        table = holidays_lib.country_holidays(country, subdiv=subdivision or None, years=year_list)
+    country_table = holidays_lib.country_holidays(country)   # no years yet: nothing is computed
+    code = holiday_language(language, country_table.supported_languages, country_table.default_language)
+    table = holidays_lib.country_holidays(country, subdiv=subdivision or None, years=list(years), language=code)
     return {day: str(name) for day, name in sorted(table.items())}
 
 

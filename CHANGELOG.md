@@ -6,7 +6,24 @@ All changes in plain words, so that it is clear what an update does (Keep a Chan
 
 ### Added
 ### Changed
+- Documentation: switching from a copy made by hand to the Marketplace, and
+  the Marketplace warning that has to be accepted once before anything can
+  be installed or updated, also through `update.install` and automations
+  (`docs/BETRIEB.md § 2`, #30).
+- Decision: the author's own Home Assistant installs and updates Werktage
+  through the Marketplace like every user (`docs/PROJECT.md` ADR 18, #30).
+
 ### Fixed
+- Holiday names follow the Home Assistant language where the `holidays`
+  library has it (`en` → `en_US`, `pt-BR` → `pt_BR`), otherwise the
+  country's own language. Until now a code the library does not know, such
+  as Home Assistant's `en`, left the choice to the locale of the server
+  process (`LANG`), so English installations mostly saw the names in the
+  country's language. **On an English installation, check automations that
+  compare `holiday_name`: they now get the English names** (#33).
+- Decision: holiday names come in the installation's language or the
+  country's, never in the server's locale (#33).
+
 ### Removed
 ### Security
 

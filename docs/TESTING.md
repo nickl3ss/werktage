@@ -107,6 +107,16 @@ N12-1 bis N12-4 nur auf einer **Testinstanz**: Auf dem Host des Eigentümers ist
 | N12-5 | Vor N12-1 oder einem Update: Debug-Protokollierung der Integration *Marketplace* einschalten, danach das Protokoll lesen | Download von `…/releases/download/<tag>/werktage.zip` (ADR 9). Nennt das Protokoll keine URL: als nicht prüfbar vermerken; Ersatzbeleg ist die gespeicherte Kopie von `hacs.json` in `.storage/marketplace.repositories` (`zip_release: true`, `filename: werktage.zip`). Den Download-Zähler nicht nutzen: Alle Nutzer zählen mit |
 | N12-6 | Nur zur Information: Pfad des Downloads aus N12-5 | enthält kein abgeschnittenes `tags/` (HACS-Fehler aus ADR 4); Ergebnis in ADR 4 eintragen |
 
+### N13 · Feiertagsnamen in der Sprache der Installation (#33, 0.3.2)
+
+Automatisch abgedeckt: `tests/test_sources_storage.py` (Zuordnung der Sprachcodes; Namen unabhängig von `LANG`).
+
+| # | Schritt | Erwartet |
+|---|---|---|
+| N13-1 | Systemsprache Deutsch: Kalender *Freie Tage* eines Bewohners, Monat mit einem Feiertag | Feiertag mit deutschem Namen, z. B. „Tag der Deutschen Einheit“, wie bisher |
+| N13-2 | Nur Testinstanz: Systemsprache Englisch, Eintrag *Werktage* neu laden, dieselbe Ansicht und das Attribut `holiday_name` des Morgen-Sensors | Englischer Name („German Unity Day“); bis 0.3.1 je nach Container meist deutsch |
+| N13-3 | Nur Testinstanz: Systemsprache Französisch, Eintrag neu laden | Feiertagsnamen in der Landessprache (Deutsch), weil die Bibliothek für Deutschland keine französischen Namen hat; Termintitel englisch wie in N10-5 |
+
 ## Regressionssuite
 
 Vor jedem Release vollständig, nach jedem Push die betroffenen Abschnitte. Schritte mit *Nur Testinstanz* nie auf einem Produktivsystem: Sie löschen Daten oder brauchen eine andere Installation.

@@ -40,6 +40,39 @@ def test_public_holidays_can_be_named_in_a_language():
     assert d("2026-10-03") in fallback
 
 
+GERMANY = ("de", "en_US", "th", "uk")   # what the library offers for DE
+
+
+@pytest.mark.parametrize(("language", "supported", "default", "expected"), [
+    ("de", GERMANY, "de", "de"),
+    ("en", GERMANY, "de", "en_US"),                                      # Home Assistant's "en" is the library's "en_US"
+    ("en-GB", GERMANY, "de", "en_US"),                                   # same language, other region
+    ("EN_us", GERMANY, "de", "en_US"),                                   # case and separator do not matter
+    ("pt-BR", ("en_US", "pt_BR"), "pt_BR", "pt_BR"),
+    ("zh-Hant", ("en_US", "th", "zh_CN", "zh_TW"), "zh_CN", "zh_TW"),   # script → region
+    ("zh-Hans", ("en_US", "th", "zh_CN", "zh_TW"), "zh_TW", "zh_CN"),
+    ("fr", GERMANY, "de", "de"),                                         # no French names → the country's language
+    (None, GERMANY, "de", "de"),
+    ("en", (), None, None),                                              # a country without translations
+])
+def test_holiday_language_maps_home_assistant_codes(language, supported, default, expected):
+    assert sources.holiday_language(language, supported, default) == expected
+
+
+@pytest.mark.parametrize("locale", [None, "C.UTF-8", "de_DE.UTF-8", "en_US.UTF-8"])
+def test_holiday_names_do_not_depend_on_the_process_locale(monkeypatch, locale):
+    """Without a mapping the library let gettext choose by LANG: German or English names by chance (#33)."""
+    for variable in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        monkeypatch.delenv(variable, raising=False)
+    if locale:
+        monkeypatch.setenv("LANG", locale)
+    unity = d("2026-10-03")
+    assert sources.public_holidays("DE", "NW", [2026], "en")[unity] == "German Unity Day"
+    assert sources.public_holidays("DE", "NW", [2026], "de")[unity] == "Tag der Deutschen Einheit"
+    assert sources.public_holidays("DE", "NW", [2026], "fr")[unity] == "Tag der Deutschen Einheit"
+    assert sources.public_holidays("DE", "NW", [2026])[unity] == "Tag der Deutschen Einheit"
+
+
 def test_subdivision_code_and_support():
     assert sources.subdivision_code("DE", "DE-NW") == "NW"
     assert sources.subdivision_code("DE", "NW") == "NW"

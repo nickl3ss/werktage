@@ -101,7 +101,7 @@ async def test_calendar_lists_days_off_as_all_day_events(hass: HomeAssistant, ho
         blocking=True, return_response=True)
     events = response["calendar.clara_days_off"]["events"]
     summaries = [(e["start"], e["end"], e["summary"]) for e in events]
-    assert summaries[0] == ("2026-10-03", "2026-10-04", "Tag der Deutschen Einheit")   # name from the library, end exclusive
+    assert summaries[0] == ("2026-10-03", "2026-10-04", "German Unity Day")   # the library's, in English (#33); end exclusive
     assert ("2026-10-05", "2026-10-17", "Autumn Holidays") in summaries                 # one block, weekend inside included
 
 
@@ -548,7 +548,7 @@ async def test_days_off_are_exported_into_a_shared_calendar(hass: HomeAssistant,
                                                                    "export_weeks": 2, "export_weekends": False})
         await coordinator.exporter.async_run()
         own = fake.own()
-        assert (f"werktage:{anna}/2026-10-03", "Anna: Tag der Deutschen Einheit") in own    # Saturday, but a holiday
+        assert (f"werktage:{anna}/2026-10-03", "Anna: German Unity Day") in own    # Saturday, but a holiday
         assert (f"werktage:{clara}/2026-10-05", "Clara: Autumn Holidays") in own
         assert not any(key.endswith("/2026-10-04") for key, _ in own)                       # Sunday: no weekends
         assert not any(key.endswith("/2026-10-15") for key, _ in own)                       # two weeks: 1–14 Oct
