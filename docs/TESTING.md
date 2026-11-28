@@ -116,7 +116,7 @@ Automatisch abgedeckt: `tests/test_sources_storage.py` (Zuordnung der Sprachcode
 | N13-1 | Systemsprache Deutsch: Kalender *Freie Tage* eines Bewohners, Monat mit einem Feiertag | Feiertag mit deutschem Namen, z. B. „Tag der Deutschen Einheit“, wie bisher |
 | N13-2 | Nur Testinstanz: Systemsprache Englisch, Eintrag *Werktage* neu laden, dieselbe Ansicht und das Attribut `holiday_name` des Morgen-Sensors | Englischer Name („German Unity Day“); bis 0.3.1 je nach Container meist deutsch |
 | N13-3 | Nur Testinstanz: Systemsprache Französisch, Eintrag neu laden | Feiertagsnamen in der Landessprache (Deutsch), weil die Bibliothek für Deutschland keine französischen Namen hat; Termintitel englisch wie in N10-5 |
-| N13-4 | Nur Testinstanz: Systemsprache Englisch, Bundesland mit Fronleichnam (z. B. NW). *Werktage → Konfigurieren → Einstellungen → Region und Wochenende*, *Feiertage, die nicht gelten*: eine Zeile „Fronleichnam“, eine Zeile „Ascension“; dann der Kalender *Freie Tage* im Mai 2027 | 6. Mai (Ascension Day) und 27. Mai (Corpus Christi) sind Werktage; 17. Mai bleibt „Pentecost Monday“. Ein Eintrag greift in der Sprache der Installation und in der Landessprache |
+| N13-4 | Nur Testinstanz: Systemsprache Englisch, Bundesland mit Fronleichnam (z. B. NW). *Werktage → Konfigurieren → Einstellungen → Region und Wochenende*, *Feiertage, die nicht gelten* (englisch: *Configure → Settings → Region and weekend*, *Holidays that do not apply*): eine Zeile „Fronleichnam“, eine Zeile „Ascension“; dann der Kalender *Freie Tage* im Mai 2027 | 6. Mai (Ascension Day) und 27. Mai (Corpus Christi) sind Werktage; 17. Mai bleibt „Pentecost Monday“. Ein Eintrag greift in der Sprache der Installation und in der Landessprache |
 
 ## Regressionssuite
 

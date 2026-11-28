@@ -58,12 +58,14 @@ def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
 
 @pytest.fixture(autouse=True)
 def holidays_library_off_the_loop() -> Generator[None]:
-    """Invariant 10: the holidays library (it imports country modules) is never called while the event loop runs
-    in the calling thread, i.e. only in the executor; plain tests without a loop may call it directly."""
+    """Invariant 10: the holidays library (it imports country modules and reads translations) is never called while
+    the event loop runs in the calling thread, i.e. only in the executor; plain tests without a loop may call it
+    directly. Guarded: the country list, the region names and the holiday tables (#33)."""
     import asyncio
 
     from custom_components.werktage import sources
-    real_countries, real_names = sources.supported_countries, sources.subdivision_names
+    real_countries, real_names, real_holidays = (sources.supported_countries, sources.subdivision_names,
+                                                 sources.public_holidays)
 
     def in_the_loop() -> bool:
         try:
@@ -80,7 +82,12 @@ def holidays_library_off_the_loop() -> Generator[None]:
         assert not in_the_loop(), "holidays library called in the event loop"
         return real_names(country)
 
-    with patch.object(sources, "supported_countries", countries), patch.object(sources, "subdivision_names", names):
+    def holidays(*args: Any, **kwargs: Any) -> dict[dt.date, str]:
+        assert not in_the_loop(), "holidays library called in the event loop"
+        return real_holidays(*args, **kwargs)
+
+    with (patch.object(sources, "supported_countries", countries), patch.object(sources, "subdivision_names", names),
+          patch.object(sources, "public_holidays", holidays)):
         yield
 
 
